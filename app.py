@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import pickle
+
 import numpy as np
 import pandas as pd
 import streamlit as st
@@ -11,6 +13,9 @@ from src.charts import (
     plot_confusion_matrix,
     plot_correlation_heatmap,
     plot_feature_importance,
+    plot_kmeans_boxplot,
+    plot_kmeans_scatter,
+    plot_kmeans_silhouette,
     plot_missing_values,
     plot_model_comparison,
     plot_numeric_boxplot,
@@ -30,7 +35,9 @@ from src.data_loader import (
 )
 from src.modeling import (
     FEATURE_COLUMNS,
+    KMEANS_FEATURES,
     load_or_train_bundle,
+    predict_kmeans_cluster,
     train_and_evaluate_all,
 )
 
@@ -290,6 +297,7 @@ NAV_ITEMS = [
     ("eda", "Exploratory Data Analysis", ":material/bar_chart:"),
     ("preprocessing", "Preprocessing & Features", ":material/tune:"),
     ("modeling", "Model & Evaluation Metrics", ":material/analytics:"),
+    ("clustering", "Segmentasi K-Means", ":material/bubble_chart:"),
     ("prediction", "Prediksi & Deployment", ":material/rocket_launch:"),
 ]
 
@@ -625,7 +633,7 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
     render_page_header(
         "Evaluasi Model",
         "Model Training & Evaluation Metrics",
-        "Komparasi performa empat algoritma klasifikasi beserta kurva ROC, Precision-Recall, Confusion Matrix, dan Feature Importance.",
+        "Komparasi algoritma klasifikasi (SVM Linear, Decision Tree C4.5, Random Forest, Naive Bayes, dan HistGradientBoosting) beserta metrik evaluasi.",
     )
 
     if "active_bundle" not in st.session_state:
@@ -704,7 +712,21 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
     st.write("")
     st.subheader("Inspeksi Detail Model")
     model_names = leaderboard_df["Model"].tolist()
-    selected_model = st.selectbox("Pilih Model untuk Dianalisis", model_names, index=0)
+    c_mod, c_pkl = st.columns([3, 1])
+    with c_mod:
+        selected_model = st.selectbox("Pilih Model untuk Dianalisis", model_names, index=0)
+    with c_pkl:
+        st.write("")
+        pkl_bytes = pickle.dumps(bundle["pipelines"][selected_model])
+        safe_slug = selected_model.lower().replace(" ", "_").replace("(", "").replace(")", "")
+        st.download_button(
+            "Unduh Model (.pkl)",
+            data=pkl_bytes,
+            file_name=f"{safe_slug}_model.pkl",
+            mime="application/octet-stream",
+            icon=":material/download:",
+            width="stretch",
+        )
     ev = bundle["evaluations"][selected_model]
 
     k1, k2, k3, k4, k5 = st.columns(5)
@@ -745,6 +767,68 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
 
     with st.container(border=True):
         st.altair_chart(plot_feature_importance(ev["feature_importance"], selected_model), width="stretch")
+
+
+def render_clustering_page(bundle: dict) -> None:
+    """Render Unsupervised K-Means Clustering & Silhouette Analysis (Chapter 6)."""
+    render_page_header(
+        "Unsupervised Learning",
+        "Segmentasi Populasi dengan K-Means",
+        "Pengelompokan individu berdasarkan atribut demografi dan modal yang dinormalisasi serta evaluasi Silhouette Score (K = 2 sampai 7).",
+    )
+
+    km = bundle["kmeans"]
+    profile_df = km["profile_df"].copy()
+
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        render_metric_card("Jumlah Klaster Optimal (K)", f"{km['best_k']} Klaster", "Dipilih dari Silhouette tertinggi")
+    with c2:
+        render_metric_card("Silhouette Score Terbaik", f"{km['best_silhouette']:.4f}", "Evaluasi rentang K = 2..7", tone="emerald")
+    with c3:
+        render_metric_card("Fitur Klastering", f"{len(KMEANS_FEATURES)} Fitur", "Normalisasi L2 (sklearn.preprocessing)", tone="slate")
+
+    st.write("")
+    col_sil, col_tbl = st.columns([1, 1.35])
+    with col_sil:
+        with st.container(border=True):
+            st.altair_chart(plot_kmeans_silhouette(km["silhouette_df"]), width="stretch")
+    with col_tbl:
+        with st.container(border=True):
+            st.subheader("Profil Rata-rata Tiap Klaster")
+            disp = profile_df.copy()
+            disp = disp.rename(
+                columns={
+                    "Jumlah": "Populasi",
+                    "Rata_Usia": "Usia",
+                    "Rata_Pendidikan": "Edu Num",
+                    "Rata_Jam_Kerja": "Jam/Minggu",
+                    "Rata_Capital_Gain": "Cap. Gain",
+                    "Rata_Capital_Loss": "Cap. Loss",
+                    "Proporsi_Over_50K": "Rasio >50K (%)",
+                }
+            )
+            for col in ["Usia", "Edu Num", "Jam/Minggu", "Cap. Gain", "Cap. Loss", "Rasio >50K (%)"]:
+                disp[col] = disp[col].map(lambda v: f"{v:,.1f}")
+            disp["Populasi"] = disp["Populasi"].map(lambda v: f"{int(v):,}")
+            st.dataframe(disp.drop(columns=["cluster"]), width="stretch", hide_index=True)
+
+    st.write("")
+    with st.container(border=True):
+        st.subheader("Visualisasi Sebaran & Distribusi Klaster")
+        s1, s2 = st.columns(2)
+        with s1:
+            x_col = st.selectbox("Sumbu X (Scatterplot)", KMEANS_FEATURES, index=0)
+        with s2:
+            y_col = st.selectbox("Sumbu Y (Scatterplot & Boxplot)", KMEANS_FEATURES, index=2)
+
+    ch1, ch2 = st.columns(2)
+    with ch1:
+        with st.container(border=True):
+            st.altair_chart(plot_kmeans_scatter(km["scatter_sample"], x_col, y_col), width="stretch")
+    with ch2:
+        with st.container(border=True):
+            st.altair_chart(plot_kmeans_boxplot(km["scatter_sample"], y_col), width="stretch")
 
 
 def render_prediction_page(raw_df: pd.DataFrame) -> None:
@@ -888,6 +972,7 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
             prob_high = float(pipe.predict_proba(input_df[FEATURE_COLUMNS])[0, 1])
             prob_low = 1.0 - prob_high
             pred_label = ">50K" if prob_high >= threshold else "<=50K"
+            cluster_id, cluster_label = predict_kmeans_cluster(bundle["kmeans"], input_df)
 
             st.subheader("Hasil Prediksi")
             if pred_label == ">50K":
@@ -917,13 +1002,15 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
                     unsafe_allow_html=True,
                 )
 
-            m1, m2, m3 = st.columns(3)
+            m1, m2, m3, m4 = st.columns(4)
             with m1:
                 render_metric_card("Probabilitas >50K", f"{prob_high*100:.2f}%", tone="emerald")
             with m2:
                 render_metric_card("Probabilitas <=50K", f"{prob_low*100:.2f}%", tone="slate")
             with m3:
                 render_metric_card("Skor Pendidikan", f"{int(input_df['education_num'].iloc[0])} / 16", education)
+            with m4:
+                render_metric_card("Segmen K-Means", f"Klaster {cluster_id}", cluster_label)
 
             st.write("")
             with st.container(border=True):
@@ -1014,12 +1101,14 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
 
         st.write("")
         with st.container(border=True):
-            st.subheader("Arsitektur Hosting Gratis")
+            st.subheader("Arsitektur & Referensi Implementasi (Bab 3–7)")
             st.markdown(
                 """
+                - **Algoritma Klasifikasi Terimplementasi:** Support Vector Machine Linear (Bab 3), Decision Tree C4.5 / Entropy (Bab 4), Random Forest (Bab 5), Gaussian Naïve Bayes (Bab 7), serta HistGradientBoosting.
+                - **Clustering Unsupervised:** K-Means Clustering dengan normalisasi fitur dan evaluasi Silhouette Score (Bab 6).
+                - **Serialisasi Model:** Model tersimpan menggunakan `joblib` (`models/trained_bundle.joblib`) dan `pickle` (`models/best_model.pkl`).
                 - **Repositori GitHub:** `setyawankelvin14/adult-census-income-streamlit`
-                - **Platform Hosting:** Streamlit Community Cloud (`app.py` + `requirements.txt`)
-                - **Sinkronisasi Otomatis:** Setiap pembaruan pada branch `main` di GitHub akan otomatis memperbarui aplikasi live.
+                - **Platform Hosting:** Streamlit Community Cloud (`app.py` + `requirements.txt`), sinkronisasi otomatis pada branch `main`.
                 """
             )
 
@@ -1098,6 +1187,8 @@ def main() -> None:
         render_preprocessing_page(raw_df, active_bundle)
     elif current_page == "modeling":
         render_modeling_page(raw_df)
+    elif current_page == "clustering":
+        render_clustering_page(active_bundle)
     elif current_page == "prediction":
         render_prediction_page(raw_df)
 

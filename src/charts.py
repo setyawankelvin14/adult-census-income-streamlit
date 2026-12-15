@@ -351,3 +351,47 @@ def plot_profile_benchmark(user_row: pd.Series, benchmarks: dict[str, dict[str, 
         )
         .properties(height=68, title="Perbandingan Profil Anda vs Rata-rata Dataset")
     )
+
+
+def plot_kmeans_silhouette(silhouette_df: pd.DataFrame) -> alt.Chart:
+    """Line chart of Silhouette Score across K=2..7 for K-Means model selection."""
+    line = (
+        alt.Chart(silhouette_df)
+        .mark_line(point=alt.OverlayMarkDef(size=80, filled=True), strokeWidth=2.5, color="#2563EB")
+        .encode(
+            x=alt.X("K:O", title="Jumlah Klaster (K)"),
+            y=alt.Y("Silhouette Score:Q", title="Silhouette Score"),
+            tooltip=["K", alt.Tooltip("Silhouette Score:Q", format=".4f")],
+        )
+    )
+    return line.properties(height=320, title="Evaluasi Silhouette Score (K = 2 sampai 7)")
+
+
+def plot_kmeans_scatter(scatter_sample: pd.DataFrame, x_col: str, y_col: str) -> alt.Chart:
+    """Scatter plot of census individuals colored by K-Means cluster."""
+    return (
+        alt.Chart(scatter_sample)
+        .mark_circle(size=45, opacity=0.65)
+        .encode(
+            x=alt.X(f"{x_col}:Q", title=x_col),
+            y=alt.Y(f"{y_col}:Q", title=y_col),
+            color=alt.Color("Klaster:N", title="Klaster"),
+            tooltip=["Klaster", x_col, y_col, "income"],
+        )
+        .properties(height=340, title=f"Sebaran Klaster: {x_col} vs {y_col}")
+    )
+
+
+def plot_kmeans_boxplot(scatter_sample: pd.DataFrame, y_col: str) -> alt.Chart:
+    """Boxplot comparing numeric feature distribution across K-Means clusters."""
+    return (
+        alt.Chart(scatter_sample)
+        .mark_boxplot(extent="min-max", size=42)
+        .encode(
+            x=alt.X("Klaster:N", title="Klaster"),
+            y=alt.Y(f"{y_col}:Q", title=y_col),
+            color=alt.Color("Klaster:N", legend=None),
+        )
+        .properties(height=340, title=f"Distribusi {y_col} per Klaster")
+    )
+
