@@ -35,38 +35,263 @@ from src.modeling import (
 )
 
 st.set_page_config(
-    page_title="Adult Census Income | Klasifikasi Pendapatan",
+    page_title="Adult Census Income | Analytics & ML",
+    page_icon=":material/analytics:",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
 CUSTOM_CSS = """
 <style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+html, body, [class*="css"] {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+}
+
 .block-container {
-    padding-top: 2rem;
-    padding-bottom: 2.5rem;
-    max-width: 1200px;
+    padding-top: 1.75rem;
+    padding-bottom: 3rem;
+    max-width: 1220px;
 }
-h1 {
-    font-size: 1.9rem !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.02em;
-    margin-bottom: 0.25rem !important;
-}
-h2, h3 {
-    letter-spacing: -0.01em;
-    font-weight: 600 !important;
-}
-[data-testid="stMetricValue"] {
-    font-size: 1.65rem;
-    font-weight: 700;
-}
+
+/* Sidebar styling */
 [data-testid="stSidebar"] {
-    border-right: 1px solid rgba(148, 163, 184, 0.2);
+    background-color: #FFFFFF;
+    border-right: 1px solid #E2E8F0;
+}
+
+[data-testid="stSidebar"] .block-container {
+    padding-top: 1.25rem;
+}
+
+/* Brand header in sidebar */
+.brand-card {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.75rem 0.85rem;
+    background: linear-gradient(135deg, #EFF6FF 0%, #F8FAFC 100%);
+    border: 1px solid #DBEAFE;
+    border-radius: 12px;
+    margin-bottom: 1rem;
+}
+.brand-badge {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: 0.02em;
+    flex-shrink: 0;
+    box-shadow: 0 2px 6px rgba(37, 99, 235, 0.25);
+}
+.brand-title {
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.2;
+}
+.brand-sub {
+    font-size: 0.75rem;
+    color: #64748B;
+    margin-top: 0.15rem;
+}
+
+.nav-section-label {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #94A3B8;
+    margin: 0.5rem 0 0.45rem 0.2rem;
+}
+
+/* Sidebar nav buttons */
+[data-testid="stSidebar"] div.stButton > button {
+    justify-content: flex-start;
+    border-radius: 9px;
+    padding: 0.52rem 0.8rem;
+    font-size: 0.88rem;
+    font-weight: 500;
+    border: 1px solid transparent;
+    transition: all 0.15s ease;
+    margin-bottom: 0.15rem;
+}
+[data-testid="stSidebar"] div.stButton > button[kind="secondary"] {
+    background-color: transparent;
+    color: #475569;
+}
+[data-testid="stSidebar"] div.stButton > button[kind="secondary"]:hover {
+    background-color: #F1F5F9;
+    color: #0F172A;
+}
+[data-testid="stSidebar"] div.stButton > button[kind="primary"] {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
+    font-weight: 600;
+}
+
+/* Sidebar summary card */
+.sidebar-summary {
+    background-color: #F8FAFC;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.85rem 0.95rem;
+    margin-top: 0.6rem;
+}
+.summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.3rem 0;
+    font-size: 0.82rem;
+    border-bottom: 1px dashed #E2E8F0;
+}
+.summary-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+}
+.summary-key {
+    color: #64748B;
+}
+.summary-val {
+    color: #0F172A;
+    font-weight: 600;
+}
+
+/* Page header */
+.page-eyebrow {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2563EB;
+    background-color: #EFF6FF;
+    border: 1px solid #DBEAFE;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    margin-bottom: 0.45rem;
+}
+.page-title {
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.025em;
+    line-height: 1.2;
+    margin: 0 0 0.3rem 0;
+}
+.page-desc {
+    font-size: 0.94rem;
+    color: #475569;
+    margin: 0 0 1.25rem 0;
+}
+
+/* KPI Metric Card */
+.metric-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-top: 3px solid #2563EB;
+    border-radius: 12px;
+    padding: 0.95rem 1.1rem;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+.metric-card.emerald {
+    border-top-color: #059669;
+}
+.metric-card.slate {
+    border-top-color: #475569;
+}
+.metric-label {
+    font-size: 0.76rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: #64748B;
+    margin-bottom: 0.35rem;
+}
+.metric-value {
+    font-size: 1.55rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.15;
+    font-variant-numeric: tabular-nums;
+}
+.metric-sub {
+    font-size: 0.78rem;
+    color: #64748B;
+    margin-top: 0.3rem;
+}
+
+/* White card containers for charts & content */
+[data-testid="stVerticalBlockBorderWrapper"] {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0 !important;
+    border-radius: 12px !important;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+}
+
+/* Tabs polish */
+.stTabs [data-baseweb="tab-list"] {
+    gap: 0.4rem;
+    border-bottom: 1px solid #E2E8F0;
+}
+.stTabs [data-baseweb="tab"] {
+    padding: 0.55rem 1rem;
+    font-weight: 500;
+    color: #64748B;
+}
+.stTabs [aria-selected="true"] {
+    color: #2563EB !important;
+    font-weight: 600;
+}
+
+/* Prediction result highlight */
+.result-card-high {
+    background: linear-gradient(135deg, #ECFDF5 0%, #FFFFFF 100%);
+    border: 1px solid #A7F3D0;
+    border-left: 4px solid #059669;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+.result-card-low {
+    background: linear-gradient(135deg, #F8FAFC 0%, #FFFFFF 100%);
+    border: 1px solid #CBD5E1;
+    border-left: 4px solid #475569;
+    border-radius: 12px;
+    padding: 1.1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+.result-title {
+    font-size: 1.12rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0 0 0.25rem 0;
+}
+.result-desc {
+    font-size: 0.9rem;
+    color: #475569;
+    margin: 0;
 }
 </style>
 """
 st.markdown(CUSTOM_CSS, unsafe_allow_html=True)
+
+NAV_ITEMS = [
+    ("overview", "Overview & Dataset", ":material/dashboard:"),
+    ("eda", "Exploratory Data Analysis", ":material/bar_chart:"),
+    ("preprocessing", "Preprocessing & Features", ":material/tune:"),
+    ("modeling", "Model & Evaluation Metrics", ":material/analytics:"),
+    ("prediction", "Prediksi & Deployment", ":material/rocket_launch:"),
+]
 
 PRESETS = {
     "Custom": {
@@ -140,17 +365,42 @@ def get_default_bundle() -> tuple[dict, str]:
     return load_or_train_bundle()
 
 
-def render_metric_box(label: str, value: str, delta: str | None = None) -> None:
-    """Render a native bordered metric card."""
-    with st.container(border=True):
-        st.metric(label=label, value=value, delta=delta, delta_color="off")
+def render_page_header(eyebrow: str, title: str, description: str) -> None:
+    """Render a consistent editorial page header."""
+    st.markdown(
+        f"""
+        <div>
+            <span class="page-eyebrow">{eyebrow}</span>
+            <h1 class="page-title">{title}</h1>
+            <p class="page-desc">{description}</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_metric_card(label: str, value: str, sub: str = "", tone: str = "") -> None:
+    """Render a crisp KPI metric card with subtle top accent."""
+    tone_cls = f" {tone}" if tone else ""
+    sub_html = f'<div class="metric-sub">{sub}</div>' if sub else ""
+    st.markdown(
+        f"""
+        <div class="metric-card{tone_cls}">
+            <div class="metric-label">{label}</div>
+            <div class="metric-value">{value}</div>
+            {sub_html}
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_overview_page(raw_df: pd.DataFrame, quality: dict, bundle: dict) -> None:
     """Render Project Overview, KPIs, Interactive Data Explorer, and Data Dictionary."""
-    st.title("Adult Census Income Prediction")
-    st.caption(
-        "Klasifikasi pendapatan tahunan individu (>50K atau <=50K USD) berdasarkan data sensus penduduk AS (UCI Adult Dataset)."
+    render_page_header(
+        "Dataset & Ringkasan",
+        "Adult Census Income Prediction",
+        "Analisis dan klasifikasi pendapatan tahunan individu (>50K atau <=50K USD) menggunakan dataset sensus UCI Adult.",
     )
 
     pos_count = int((raw_df["income"] == ">50K").sum())
@@ -160,53 +410,57 @@ def render_overview_page(raw_df: pd.DataFrame, quality: dict, bundle: dict) -> N
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        render_metric_box("Total Data", f"{quality['rows']:,}", f"{quality['duplicates']} baris duplikat")
+        render_metric_card("Total Observasi", f"{quality['rows']:,}", f"{quality['duplicates']} baris duplikat")
     with c2:
-        render_metric_box("Jumlah Kolom", f"{quality['cols']}", "14 fitur & 1 target")
+        render_metric_card("Dimensi Fitur", f"{quality['cols']} Kolom", "14 fitur & 1 target", tone="slate")
     with c3:
-        render_metric_box("Proporsi >50K", f"{pos_pct:.1f}%", f"{pos_count:,} individu")
+        render_metric_card("Pendapatan >50K", f"{pos_pct:.1f}%", f"{pos_count:,} individu", tone="emerald")
     with c4:
-        render_metric_box("Model Terbaik", best_name, f"ROC-AUC {best_auc:.4f}")
+        render_metric_card("Model Terbaik", best_name, f"ROC-AUC {best_auc:.4f}")
 
-    st.divider()
-    st.subheader("Eksplorasi Dataset")
+    st.write("")
+    with st.container(border=True):
+        st.subheader("Eksplorasi Dataset")
+        f1, f2, f3, f4 = st.columns(4)
+        with f1:
+            income_filter = st.multiselect("Pendapatan", ["<=50K", ">50K"], default=["<=50K", ">50K"])
+        with f2:
+            sex_filter = st.multiselect("Jenis Kelamin", sorted(raw_df["sex"].unique()), default=sorted(raw_df["sex"].unique()))
+        with f3:
+            edu_options = ["Semua"] + EDUCATION_ORDER
+            edu_filter = st.selectbox("Pendidikan", edu_options, index=0)
+        with f4:
+            max_rows = st.slider("Batas Baris", min_value=10, max_value=500, value=50, step=10)
 
-    f1, f2, f3, f4 = st.columns(4)
-    with f1:
-        income_filter = st.multiselect("Pendapatan", ["<=50K", ">50K"], default=["<=50K", ">50K"])
-    with f2:
-        sex_filter = st.multiselect("Jenis Kelamin", sorted(raw_df["sex"].unique()), default=sorted(raw_df["sex"].unique()))
-    with f3:
-        edu_options = ["Semua"] + EDUCATION_ORDER
-        edu_filter = st.selectbox("Pendidikan", edu_options, index=0)
-    with f4:
-        max_rows = st.slider("Batas Baris", min_value=10, max_value=500, value=50, step=10)
+        filtered = raw_df[raw_df["income"].isin(income_filter) & raw_df["sex"].isin(sex_filter)]
+        if edu_filter != "Semua":
+            filtered = filtered[filtered["education"] == edu_filter]
 
-    filtered = raw_df[raw_df["income"].isin(income_filter) & raw_df["sex"].isin(sex_filter)]
-    if edu_filter != "Semua":
-        filtered = filtered[filtered["education"] == edu_filter]
+        st.caption(f"Menampilkan {min(max_rows, len(filtered)):,} dari {len(filtered):,} baris yang sesuai filter.")
+        st.dataframe(filtered.head(max_rows), width="stretch", hide_index=True)
 
-    st.caption(f"Menampilkan {min(max_rows, len(filtered)):,} dari {len(filtered):,} baris.")
-    st.dataframe(filtered.head(max_rows), width="stretch", hide_index=True)
+        col_dl, _ = st.columns([1, 3])
+        with col_dl:
+            st.download_button(
+                "Unduh Data Terfilter (CSV)",
+                data=filtered.to_csv(index=False).encode("utf-8"),
+                file_name="adult_census_filtered.csv",
+                mime="text/csv",
+                icon=":material/download:",
+                width="stretch",
+            )
 
-    col_dl, _ = st.columns([1, 3])
-    with col_dl:
-        st.download_button(
-            "Unduh Data Terfilter (CSV)",
-            data=filtered.to_csv(index=False).encode("utf-8"),
-            file_name="adult_census_filtered.csv",
-            mime="text/csv",
-            width="stretch",
-        )
-
-    with st.expander("Kamus Data (Deskripsi Fitur)", expanded=False):
+    with st.expander("Kamus Data (Deskripsi 15 Kolom)", expanded=False):
         st.dataframe(pd.DataFrame(FEATURE_DESCRIPTIONS), width="stretch", hide_index=True)
 
 
 def render_eda_page(raw_df: pd.DataFrame, quality: dict) -> None:
     """Render Standard & In-Depth Exploratory Data Analysis."""
-    st.title("Exploratory Data Analysis")
-    st.caption("Pemeriksaan kualitas data, distribusi fitur numerik & kategorikal, serta korelasi terhadap pendapatan.")
+    render_page_header(
+        "Exploratory Data Analysis",
+        "Eksplorasi Pola & Kualitas Data",
+        "Pemeriksaan kelengkapan data, distribusi fitur numerik & kategorikal, serta korelasi terhadap kelas pendapatan.",
+    )
 
     tab1, tab2, tab3, tab4 = st.tabs(
         ["Kualitas Data & Target", "Fitur Numerik", "Fitur Kategorikal", "Korelasi & Ringkasan"]
@@ -223,22 +477,25 @@ def render_eda_page(raw_df: pd.DataFrame, quality: dict) -> None:
 
         m1, m2, m3 = st.columns(3)
         with m1:
-            render_metric_box("Total Baris Mentah", f"{quality['rows']:,}")
+            render_metric_card("Total Baris Mentah", f"{quality['rows']:,}")
         with m2:
-            render_metric_box("Missing Values ('?')", f"{quality['total_missing_cells']:,}", "Pada 3 kolom kategorikal")
+            render_metric_card("Missing Values ('?')", f"{quality['total_missing_cells']:,}", "Pada 3 kolom kategorikal", tone="slate")
         with m3:
-            render_metric_box("Baris Duplikat", f"{quality['duplicates']:,}", "Dihapus saat preprocessing")
+            render_metric_card("Baris Duplikat", f"{quality['duplicates']:,}", "Dihapus saat preprocessing", tone="emerald")
 
-        st.markdown("#### Ringkasan Kelengkapan Kolom")
-        st.dataframe(quality["missing_table"], width="stretch", hide_index=True)
+        st.write("")
+        with st.container(border=True):
+            st.markdown("#### Ringkasan Kelengkapan Kolom")
+            st.dataframe(quality["missing_table"], width="stretch", hide_index=True)
 
     with tab2:
-        num_cols = ["age", "education_num", "hours_per_week", "capital_gain", "capital_loss", "fnlwgt"]
-        c_sel, c_bin = st.columns([2, 1])
-        with c_sel:
-            selected_num = st.selectbox("Pilih Fitur Numerik", num_cols, index=0)
-        with c_bin:
-            bins = st.slider("Jumlah Bins Histogram", min_value=10, max_value=50, value=25)
+        with st.container(border=True):
+            num_cols = ["age", "education_num", "hours_per_week", "capital_gain", "capital_loss", "fnlwgt"]
+            c_sel, c_bin = st.columns([2, 1])
+            with c_sel:
+                selected_num = st.selectbox("Pilih Fitur Numerik", num_cols, index=0)
+            with c_bin:
+                bins = st.slider("Jumlah Bins Histogram", min_value=10, max_value=50, value=25)
 
         c1, c2 = st.columns(2)
         with c1:
@@ -248,22 +505,24 @@ def render_eda_page(raw_df: pd.DataFrame, quality: dict) -> None:
             with st.container(border=True):
                 st.altair_chart(plot_numeric_boxplot(raw_df, selected_num), width="stretch")
 
-        st.markdown(f"#### Statistik Deskriptif: `{selected_num}`")
-        stats_df = (
-            raw_df.groupby("income")[selected_num]
-            .agg(["count", "mean", "median", "std", "min", "max"])
-            .round(2)
-            .reset_index()
-        )
-        st.dataframe(stats_df, width="stretch", hide_index=True)
+        with st.container(border=True):
+            st.markdown(f"#### Statistik Deskriptif: `{selected_num}`")
+            stats_df = (
+                raw_df.groupby("income")[selected_num]
+                .agg(["count", "mean", "median", "std", "min", "max"])
+                .round(2)
+                .reset_index()
+            )
+            st.dataframe(stats_df, width="stretch", hide_index=True)
 
     with tab3:
-        cat_cols = ["education", "marital_status", "occupation", "workclass", "relationship", "sex", "race", "native_country"]
-        c1, c2 = st.columns([2, 1])
-        with c1:
-            selected_cat = st.selectbox("Pilih Fitur Kategorikal", cat_cols, index=0)
-        with c2:
-            top_n = st.slider("Top Kategori", min_value=2, max_value=20, value=12)
+        with st.container(border=True):
+            cat_cols = ["education", "marital_status", "occupation", "workclass", "relationship", "sex", "race", "native_country"]
+            c1, c2 = st.columns([2, 1])
+            with c1:
+                selected_cat = st.selectbox("Pilih Fitur Kategorikal", cat_cols, index=0)
+            with c2:
+                top_n = st.slider("Top Kategori", min_value=2, max_value=20, value=12)
 
         count_chart, rate_chart = plot_categorical_vs_income(raw_df, selected_cat, top_n=top_n)
         left, right = st.columns(2)
@@ -274,50 +533,55 @@ def render_eda_page(raw_df: pd.DataFrame, quality: dict) -> None:
             with st.container(border=True):
                 st.altair_chart(rate_chart, width="stretch")
 
-        st.markdown("#### Tabel Kontingensi (Crosstab)")
-        ctab = pd.crosstab(
-            raw_df[selected_cat].replace("?", "Unknown / ?"),
-            raw_df["income"],
-            margins=True,
-            margins_name="Total",
-        ).reset_index()
-        st.dataframe(ctab, width="stretch", hide_index=True)
+        with st.container(border=True):
+            st.markdown("#### Tabel Kontingensi (Crosstab)")
+            ctab = pd.crosstab(
+                raw_df[selected_cat].replace("?", "Unknown / ?"),
+                raw_df["income"],
+                margins=True,
+                margins_name="Total",
+            ).reset_index()
+            st.dataframe(ctab, width="stretch", hide_index=True)
 
     with tab4:
         with st.container(border=True):
             st.altair_chart(plot_correlation_heatmap(raw_df), width="stretch")
 
-        st.markdown("#### Ringkasan Temuan EDA")
-        st.markdown(
-            """
-            - **Ketidakseimbangan Kelas:** Sekitar 75.9% data berada pada kelas `<=50K` dan 24.1% pada kelas `>50K`, sehingga evaluasi perlu memperhatikan Precision, Recall, F1-Score, dan ROC-AUC selain Accuracy.
-            - **Pendidikan & Jam Kerja:** Tingkat pendidikan (`education_num`) dan jam kerja mingguan (`hours_per_week`) berkorelasi positif terhadap peluang pendapatan `>50K`.
-            - **Status & Jabatan:** Individu dengan status `Married-civ-spouse` serta jabatan `Exec-managerial` dan `Prof-specialty` memiliki persentase `>50K` tertinggi.
-            - **Capital Gain:** Nilai `capital_gain > 0` menjadi indikator kuat pendapatan tinggi.
-            - **Bobot Sensus (`fnlwgt`):** Korelasi terhadap target mendekati nol (`-0.01`), sehingga tidak digunakan untuk prediksi individu.
-            """
-        )
+        with st.container(border=True):
+            st.markdown("#### Ringkasan Temuan Utama")
+            st.markdown(
+                """
+                - **Ketidakseimbangan Kelas:** Sekitar 75.9% data berada pada kelas `<=50K` dan 24.1% pada kelas `>50K`, sehingga evaluasi perlu memantau Precision, Recall, F1-Score, dan ROC-AUC selain Accuracy.
+                - **Pendidikan & Jam Kerja:** Tingkat pendidikan (`education_num`) dan jam kerja mingguan (`hours_per_week`) berkorelasi positif terhadap peluang pendapatan `>50K`.
+                - **Status & Jabatan:** Individu dengan status `Married-civ-spouse` serta jabatan `Exec-managerial` dan `Prof-specialty` memiliki persentase `>50K` tertinggi.
+                - **Capital Gain:** Nilai `capital_gain > 0` menjadi indikator kuat pendapatan tinggi.
+                - **Bobot Sensus (`fnlwgt`):** Korelasinya terhadap target mendekati nol (`-0.01`), sehingga tidak digunakan dalam pemodelan prediksi individu.
+                """
+            )
 
 
 def render_preprocessing_page(raw_df: pd.DataFrame, bundle: dict) -> None:
     """Render Preprocessing & Feature Engineering pipeline walkthrough."""
-    st.title("Preprocessing & Feature Engineering")
-    st.caption("Tahapan pembersihan data, seleksi fitur, dan transformasi sebelum pelatihan model.")
+    render_page_header(
+        "Data Preparation",
+        "Preprocessing & Feature Engineering",
+        "Transformasi data sensus mentah menjadi fitur numerik terstandarisasi dan vektor kategori sebelum pemodelan.",
+    )
 
     split = bundle["split_info"]
     cfg = bundle["config"]
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
-        render_metric_box("Data Bersih", f"{split['total_cleaned_rows']:,}", "Setelah hapus duplikat")
+        render_metric_card("Data Bersih", f"{split['total_cleaned_rows']:,}", "Setelah hapus duplikat")
     with c2:
-        render_metric_box("Data Latih", f"{split['train_rows']:,}", f"Rasio >50K: {split['train_positive_rate']*100:.2f}%")
+        render_metric_card("Data Latih", f"{split['train_rows']:,}", f"Rasio >50K: {split['train_positive_rate']*100:.2f}%", tone="slate")
     with c3:
-        render_metric_box("Data Uji", f"{split['test_rows']:,}", f"Rasio >50K: {split['test_positive_rate']*100:.2f}%")
+        render_metric_card("Data Uji", f"{split['test_rows']:,}", f"Rasio >50K: {split['test_positive_rate']*100:.2f}%", tone="emerald")
     with c4:
-        render_metric_box("Total Fitur Encoded", f"{split['encoded_feature_count']}", "Hasil One-Hot Encoding")
+        render_metric_card("Fitur Encoded", f"{split['encoded_feature_count']}", "Hasil One-Hot Encoding")
 
-    st.divider()
+    st.write("")
     st.subheader("Tahapan Pipeline")
 
     strategy_label = "modus kategori" if cfg["missing_strategy"] == "most_frequent" else "kategori 'Unknown'"
@@ -344,21 +608,25 @@ def render_preprocessing_page(raw_df: pd.DataFrame, bundle: dict) -> None:
                 "dengan stratifikasi agar proporsi kelas tetap seimbang."
             )
 
-    st.divider()
-    st.subheader("Pratinjau Data Sebelum & Sesudah Preprocessing")
-    cleaned_preview = prepare_features_df(raw_df, missing_strategy=cfg["missing_strategy"])
+    st.write("")
+    with st.container(border=True):
+        st.subheader("Pratinjau Data Sebelum & Sesudah Preprocessing")
+        cleaned_preview = prepare_features_df(raw_df, missing_strategy=cfg["missing_strategy"])
 
-    tab_before, tab_after = st.tabs(["Data Mentah (15 Kolom)", "Data Siap Model (14 Kolom)"])
-    with tab_before:
-        st.dataframe(raw_df.head(15), width="stretch", hide_index=True)
-    with tab_after:
-        st.dataframe(cleaned_preview[FEATURE_COLUMNS + ["income"]].head(15), width="stretch", hide_index=True)
+        tab_before, tab_after = st.tabs(["Data Mentah (15 Kolom)", "Data Siap Model (14 Kolom)"])
+        with tab_before:
+            st.dataframe(raw_df.head(15), width="stretch", hide_index=True)
+        with tab_after:
+            st.dataframe(cleaned_preview[FEATURE_COLUMNS + ["income"]].head(15), width="stretch", hide_index=True)
 
 
 def render_modeling_page(raw_df: pd.DataFrame) -> None:
     """Render Model Leaderboard, Detailed Metrics, Curves, and Interactive Experiment Lab."""
-    st.title("Model Training & Evaluation Metrics")
-    st.caption("Perbandingan empat algoritma klasifikasi beserta metrik evaluasi pada data uji.")
+    render_page_header(
+        "Evaluasi Model",
+        "Model Training & Evaluation Metrics",
+        "Komparasi performa empat algoritma klasifikasi beserta kurva ROC, Precision-Recall, Confusion Matrix, dan Feature Importance.",
+    )
 
     if "active_bundle" not in st.session_state:
         default_bundle, source = get_default_bundle()
@@ -386,7 +654,7 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
 
         b1, b2, _ = st.columns([1, 1, 2])
         with b1:
-            if st.button("Latih Ulang Model", type="primary", width="stretch"):
+            if st.button("Latih Ulang Model", type="primary", icon=":material/play_arrow:", width="stretch"):
                 with st.spinner("Melatih 4 model..."):
                     st.session_state["active_bundle"] = train_and_evaluate_all(
                         raw_df=raw_df,
@@ -397,7 +665,7 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
                     st.session_state["bundle_source"] = "custom"
                     st.rerun()
         with b2:
-            if st.button("Reset Default", width="stretch"):
+            if st.button("Reset Default", icon=":material/restart_alt:", width="stretch"):
                 default_bundle, source = get_default_bundle()
                 st.session_state["active_bundle"] = default_bundle
                 st.session_state["bundle_source"] = source
@@ -408,9 +676,17 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
     best_name = bundle["best_model_name"]
     best_ev = bundle["evaluations"][best_name]
 
-    st.info(
-        f"Model terbaik berdasarkan ROC-AUC dan F1-Score: **{best_name}** "
-        f"(ROC-AUC: {best_ev['roc_auc']:.4f} | Accuracy: {best_ev['accuracy']*100:.2f}%)"
+    st.markdown(
+        f"""
+        <div class="result-card-high">
+            <div class="result-title">Model Terbaik: {best_name}</div>
+            <p class="result-desc">
+                Memperoleh skor tertinggi dengan <b>ROC-AUC {best_ev['roc_auc']:.4f}</b>,
+                <b>Accuracy {best_ev['accuracy']*100:.2f}%</b>, dan <b>F1-Score {best_ev['f1_score']*100:.2f}%</b> pada data uji.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
     )
 
     fmt_lb = leaderboard_df.copy()
@@ -418,29 +694,32 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
         fmt_lb[col] = fmt_lb[col].map(lambda v: f"{v:.4f}")
     fmt_lb["Train Time (s)"] = fmt_lb["Train Time (s)"].map(lambda v: f"{v:.2f}s")
 
-    st.subheader("Perbandingan Model")
-    st.dataframe(fmt_lb, width="stretch", hide_index=True)
+    with st.container(border=True):
+        st.subheader("Leaderboard Model")
+        st.dataframe(fmt_lb, width="stretch", hide_index=True)
+
     with st.container(border=True):
         st.altair_chart(plot_model_comparison(leaderboard_df), width="stretch")
 
-    st.divider()
+    st.write("")
     st.subheader("Inspeksi Detail Model")
     model_names = leaderboard_df["Model"].tolist()
-    selected_model = st.selectbox("Pilih Model", model_names, index=0)
+    selected_model = st.selectbox("Pilih Model untuk Dianalisis", model_names, index=0)
     ev = bundle["evaluations"][selected_model]
 
     k1, k2, k3, k4, k5 = st.columns(5)
     with k1:
-        render_metric_box("Accuracy", f"{ev['accuracy']*100:.2f}%")
+        render_metric_card("Accuracy", f"{ev['accuracy']*100:.2f}%")
     with k2:
-        render_metric_box("Precision (>50K)", f"{ev['precision']*100:.2f}%")
+        render_metric_card("Precision", f"{ev['precision']*100:.2f}%", tone="slate")
     with k3:
-        render_metric_box("Recall (>50K)", f"{ev['recall']*100:.2f}%")
+        render_metric_card("Recall", f"{ev['recall']*100:.2f}%", tone="slate")
     with k4:
-        render_metric_box("F1-Score", f"{ev['f1_score']*100:.2f}%")
+        render_metric_card("F1-Score", f"{ev['f1_score']*100:.2f}%", tone="emerald")
     with k5:
-        render_metric_box("ROC-AUC", f"{ev['roc_auc']:.4f}")
+        render_metric_card("ROC-AUC", f"{ev['roc_auc']:.4f}", tone="emerald")
 
+    st.write("")
     c_left, c_right = st.columns(2)
     with c_left:
         with st.container(border=True):
@@ -470,8 +749,11 @@ def render_modeling_page(raw_df: pd.DataFrame) -> None:
 
 def render_prediction_page(raw_df: pd.DataFrame) -> None:
     """Render Live Individual Prediction, Batch CSV Prediction, and Deployment Info."""
-    st.title("Prediksi & Deployment")
-    st.caption("Simulasi prediksi pendapatan individu secara langsung maupun prediksi massal via file CSV.")
+    render_page_header(
+        "Deployment & Inference",
+        "Prediksi Pendapatan & Batch CSV",
+        "Uji model terlatih secara langsung untuk satu individu maupun prediksi massal menggunakan unggahan file CSV.",
+    )
 
     if "active_bundle" not in st.session_state:
         default_bundle, source = get_default_bundle()
@@ -487,11 +769,12 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
     )
 
     with tab_single:
-        p1, p2 = st.columns(2)
-        with p1:
-            preset_choice = st.selectbox("Contoh Profil (Preset)", list(PRESETS.keys()), index=0)
-        with p2:
-            chosen_model = st.selectbox("Model yang Digunakan", model_names, index=0)
+        with st.container(border=True):
+            p1, p2 = st.columns(2)
+            with p1:
+                preset_choice = st.selectbox("Contoh Profil (Preset)", list(PRESETS.keys()), index=0)
+            with p2:
+                chosen_model = st.selectbox("Model yang Digunakan", model_names, index=0)
 
         preset = PRESETS[preset_choice]
 
@@ -579,7 +862,12 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
                 value=0.50,
                 step=0.05,
             )
-            submitted = st.form_submit_button("Prediksi Pendapatan", type="primary", width="stretch")
+            submitted = st.form_submit_button(
+                "Jalankan Prediksi",
+                type="primary",
+                icon=":material/bolt:",
+                width="stretch",
+            )
 
         if submitted:
             input_df = build_single_input_df(
@@ -602,61 +890,79 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
             pred_label = ">50K" if prob_high >= threshold else "<=50K"
 
             st.subheader("Hasil Prediksi")
+            if pred_label == ">50K":
+                st.markdown(
+                    f"""
+                    <div class="result-card-high">
+                        <div class="result-title">Prediksi: Pendapatan &gt;$50,000 / tahun (&gt;50K)</div>
+                        <p class="result-desc">
+                            Model <b>{chosen_model}</b> memperkirakan probabilitas <b>&gt;50K</b> sebesar
+                            <b>{prob_high*100:.2f}%</b> (melewati threshold {threshold*100:.0f}%).
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+            else:
+                st.markdown(
+                    f"""
+                    <div class="result-card-low">
+                        <div class="result-title">Prediksi: Pendapatan &le;$50,000 / tahun (&lt;=50K)</div>
+                        <p class="result-desc">
+                            Model <b>{chosen_model}</b> memperkirakan probabilitas <b>&gt;50K</b> sebesar
+                            <b>{prob_high*100:.2f}%</b> (di bawah threshold {threshold*100:.0f}%).
+                        </p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+
+            m1, m2, m3 = st.columns(3)
+            with m1:
+                render_metric_card("Probabilitas >50K", f"{prob_high*100:.2f}%", tone="emerald")
+            with m2:
+                render_metric_card("Probabilitas <=50K", f"{prob_low*100:.2f}%", tone="slate")
+            with m3:
+                render_metric_card("Skor Pendidikan", f"{int(input_df['education_num'].iloc[0])} / 16", education)
+
+            st.write("")
             with st.container(border=True):
-                if pred_label == ">50K":
-                    st.success(
-                        f"**Hasil: Pendapatan >$50,000 / tahun (`>50K`)** — "
-                        f"Probabilitas sebesar **{prob_high*100:.2f}%** menggunakan model **{chosen_model}**."
-                    )
-                else:
-                    st.warning(
-                        f"**Hasil: Pendapatan <=$50,000 / tahun (`<=50K`)** — "
-                        f"Probabilitas `>50K` sebesar **{prob_high*100:.2f}%** (di bawah threshold {threshold*100:.0f}%)."
-                    )
-
-                m1, m2, m3 = st.columns(3)
-                with m1:
-                    st.metric("Probabilitas >50K", f"{prob_high*100:.2f}%")
-                with m2:
-                    st.metric("Probabilitas <=50K", f"{prob_low*100:.2f}%")
-                with m3:
-                    st.metric("Skor Pendidikan", f"{int(input_df['education_num'].iloc[0])} / 16", education)
-
                 st.progress(min(max(prob_high, 0.0), 1.0), text=f"Keyakinan Kelas >50K: {prob_high*100:.1f}%")
-
-            with st.container(border=True):
                 st.altair_chart(
                     plot_profile_benchmark(input_df.iloc[0], bundle["profile_benchmarks"]),
                     width="stretch",
                 )
 
     with tab_batch:
-        st.write("Unggah file CSV dengan format kolom sensus untuk memprediksi banyak data sekaligus.")
-        template_cols = [
-            "age",
-            "workclass",
-            "education",
-            "education_num",
-            "marital_status",
-            "occupation",
-            "relationship",
-            "race",
-            "sex",
-            "capital_gain",
-            "capital_loss",
-            "hours_per_week",
-            "native_country",
-        ]
-        sample_df = raw_df[template_cols].head(10).copy()
-        st.download_button(
-            "Unduh Template CSV (10 Baris)",
-            data=sample_df.to_csv(index=False).encode("utf-8"),
-            file_name="adult_batch_template.csv",
-            mime="text/csv",
-        )
+        with st.container(border=True):
+            st.write("Unggah file CSV dengan format kolom sensus untuk memprediksi banyak data sekaligus.")
+            template_cols = [
+                "age",
+                "workclass",
+                "education",
+                "education_num",
+                "marital_status",
+                "occupation",
+                "relationship",
+                "race",
+                "sex",
+                "capital_gain",
+                "capital_loss",
+                "hours_per_week",
+                "native_country",
+            ]
+            sample_df = raw_df[template_cols].head(10).copy()
+            st.download_button(
+                "Unduh Template CSV (10 Baris)",
+                data=sample_df.to_csv(index=False).encode("utf-8"),
+                file_name="adult_batch_template.csv",
+                mime="text/csv",
+                icon=":material/download:",
+            )
 
-        batch_model = st.selectbox("Model Prediksi Batch", model_names, index=0, key="batch_model")
-        uploaded = st.file_uploader("Pilih file CSV", type=["csv"])
+            batch_model = st.selectbox("Model Prediksi Batch", model_names, index=0, key="batch_model")
+            uploaded = st.file_uploader("Pilih file CSV", type=["csv"])
+
         if uploaded is not None:
             try:
                 batch_raw = pd.read_csv(uploaded)
@@ -679,39 +985,43 @@ def render_prediction_page(raw_df: pd.DataFrame) -> None:
 
                     b1, b2, b3 = st.columns(3)
                     with b1:
-                        render_metric_box("Total Data", f"{len(result_df):,}")
+                        render_metric_card("Total Data", f"{len(result_df):,}")
                     with b2:
-                        render_metric_box("Prediksi >50K", f"{int((preds == '>50K').sum()):,}")
+                        render_metric_card("Prediksi >50K", f"{int((preds == '>50K').sum()):,}", tone="emerald")
                     with b3:
-                        render_metric_box("Prediksi <=50K", f"{int((preds == '<=50K').sum()):,}")
+                        render_metric_card("Prediksi <=50K", f"{int((preds == '<=50K').sum()):,}", tone="slate")
 
-                    st.dataframe(result_df.head(50), width="stretch", hide_index=True)
-                    st.download_button(
-                        "Unduh Hasil Prediksi (CSV)",
-                        data=result_df.to_csv(index=False).encode("utf-8"),
-                        file_name="adult_batch_predictions.csv",
-                        mime="text/csv",
-                        type="primary",
-                    )
+                    st.write("")
+                    with st.container(border=True):
+                        st.dataframe(result_df.head(50), width="stretch", hide_index=True)
+                        st.download_button(
+                            "Unduh Hasil Prediksi (CSV)",
+                            data=result_df.to_csv(index=False).encode("utf-8"),
+                            file_name="adult_batch_predictions.csv",
+                            mime="text/csv",
+                            type="primary",
+                            icon=":material/download:",
+                        )
             except Exception as exc:
                 st.error(f"Gagal memproses file CSV: {exc}")
 
     with tab_deploy:
-        st.subheader("Status Deployment")
         d1, d2 = st.columns(2)
         with d1:
-            render_metric_box("Status Model", "Aktif & Siap Pakai")
+            render_metric_card("Status Model", "Aktif & Siap Pakai", tone="emerald")
         with d2:
-            render_metric_box("Versi scikit-learn", bundle["sklearn_version"])
+            render_metric_card("Versi scikit-learn", bundle["sklearn_version"], tone="slate")
 
-        st.markdown(
-            """
-            **Arsitektur Hosting Gratis:**
-            - Source code dan dataset di-hosting di GitHub (`setyawankelvin14/adult-census-income-streamlit`).
-            - Aplikasi di-deploy melalui **Streamlit Community Cloud** dengan file utama `app.py` dan dependensi di `requirements.txt`.
-            - Setiap pembaruan pada branch `main` di GitHub akan otomatis memperbarui aplikasi live.
-            """
-        )
+        st.write("")
+        with st.container(border=True):
+            st.subheader("Arsitektur Hosting Gratis")
+            st.markdown(
+                """
+                - **Repositori GitHub:** `setyawankelvin14/adult-census-income-streamlit`
+                - **Platform Hosting:** Streamlit Community Cloud (`app.py` + `requirements.txt`)
+                - **Sinkronisasi Otomatis:** Setiap pembaruan pada branch `main` di GitHub akan otomatis memperbarui aplikasi live.
+                """
+            )
 
 
 def main() -> None:
@@ -724,40 +1034,71 @@ def main() -> None:
         st.session_state["active_bundle"] = default_bundle
         st.session_state["bundle_source"] = default_source
 
+    if "nav_page" not in st.session_state:
+        st.session_state["nav_page"] = "overview"
+
     active_bundle = st.session_state["active_bundle"]
+    best_m = active_bundle["best_model_name"]
+    best_auc = active_bundle["evaluations"][best_m]["roc_auc"]
 
     with st.sidebar:
-        st.markdown("### Adult Census Income")
-        st.caption("Klasifikasi Pendapatan (>50K vs <=50K)")
-        st.divider()
-        page = st.radio(
-            "Menu",
-            [
-                "Overview & Dataset",
-                "Exploratory Data Analysis",
-                "Preprocessing & Features",
-                "Model & Evaluation Metrics",
-                "Prediksi & Deployment",
-            ],
-            index=0,
+        st.markdown(
+            """
+            <div class="brand-card">
+                <div class="brand-badge">AC</div>
+                <div>
+                    <div class="brand-title">Adult Census Income</div>
+                    <div class="brand-sub">ML Analytics & Prediction</div>
+                </div>
+            </div>
+            <div class="nav-section-label">Navigasi</div>
+            """,
+            unsafe_allow_html=True,
         )
-        st.divider()
-        best_m = active_bundle["best_model_name"]
-        best_auc = active_bundle["evaluations"][best_m]["roc_auc"]
-        st.caption("Ringkasan Model")
-        st.write(f"Dataset: **{len(raw_df):,}** baris")
-        st.write(f"Model Terbaik: **{best_m}**")
-        st.write(f"ROC-AUC: **{best_auc:.4f}**")
 
-    if page == "Overview & Dataset":
+        for key, label, icon in NAV_ITEMS:
+            is_active = st.session_state["nav_page"] == key
+            if st.button(
+                label,
+                key=f"nav_{key}",
+                icon=icon,
+                type="primary" if is_active else "secondary",
+                width="stretch",
+            ):
+                st.session_state["nav_page"] = key
+                st.rerun()
+
+        st.markdown(
+            f"""
+            <div class="nav-section-label" style="margin-top: 1.15rem;">Ringkasan Model</div>
+            <div class="sidebar-summary">
+                <div class="summary-row">
+                    <span class="summary-key">Dataset</span>
+                    <span class="summary-val">{len(raw_df):,} baris</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-key">Model Terbaik</span>
+                    <span class="summary-val">{best_m}</span>
+                </div>
+                <div class="summary-row">
+                    <span class="summary-key">ROC-AUC</span>
+                    <span class="summary-val">{best_auc:.4f}</span>
+                </div>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    current_page = st.session_state["nav_page"]
+    if current_page == "overview":
         render_overview_page(raw_df, quality, active_bundle)
-    elif page == "Exploratory Data Analysis":
+    elif current_page == "eda":
         render_eda_page(raw_df, quality)
-    elif page == "Preprocessing & Features":
+    elif current_page == "preprocessing":
         render_preprocessing_page(raw_df, active_bundle)
-    elif page == "Model & Evaluation Metrics":
+    elif current_page == "modeling":
         render_modeling_page(raw_df)
-    elif page == "Prediksi & Deployment":
+    elif current_page == "prediction":
         render_prediction_page(raw_df)
 
 
