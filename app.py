@@ -57,7 +57,7 @@ html, body, [class*="css"] {
 }
 
 .block-container {
-    padding-top: 1.75rem;
+    padding-top: 3.25rem;
     padding-bottom: 3rem;
     max-width: 1200px;
 }
@@ -266,8 +266,9 @@ def get_raw_dataset() -> pd.DataFrame:
 
 
 @st.cache_resource(show_spinner="Memuat model...")
-def get_default_bundle() -> tuple[dict, str]:
+def get_default_bundle(cache_version: str = "v3_bab3_7") -> tuple[dict, str]:
     """Load pre-trained bundle or retrain once if sklearn version differs."""
+    _ = cache_version
     return load_or_train_bundle()
 
 
@@ -275,8 +276,13 @@ def get_context() -> tuple[pd.DataFrame, dict, dict]:
     """Retrieve cached raw data, quality summary, and active model bundle."""
     raw_df = get_raw_dataset()
     quality = get_data_quality_summary(raw_df)
-    if "active_bundle" not in st.session_state:
+    active = st.session_state.get("active_bundle")
+    if active is None or "kmeans" not in active:
         default_bundle, default_source = get_default_bundle()
+        if "kmeans" not in default_bundle:
+            get_default_bundle.clear()
+            default_bundle = train_and_evaluate_all(raw_df=raw_df)
+            default_source = "retrained"
         st.session_state["active_bundle"] = default_bundle
         st.session_state["bundle_source"] = default_source
     return raw_df, quality, st.session_state["active_bundle"]
@@ -1124,7 +1130,7 @@ def main() -> None:
 
     with st.sidebar:
         st.divider()
-        st.caption("UAS Machine Learning\nAdult Census Income Classification")
+        st.caption("UAS Machine Learning  \nAdult Census Income Classification")
 
     nav.run()
 
