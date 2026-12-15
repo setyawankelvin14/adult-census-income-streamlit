@@ -13,6 +13,8 @@ from src.charts import (
     plot_confusion_matrix,
     plot_correlation_heatmap,
     plot_feature_importance,
+    plot_home_education_rate,
+    plot_home_model_ranking,
     plot_kmeans_boxplot,
     plot_kmeans_scatter,
     plot_kmeans_silhouette,
@@ -116,12 +118,84 @@ html, body, [class*="css"] {
     border-radius: 12px;
     padding: 0.95rem 1.1rem;
     box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 16px rgba(15, 23, 42, 0.07);
 }
 .metric-card.emerald {
     border-top-color: #059669;
 }
 .metric-card.slate {
     border-top-color: #475569;
+}
+
+/* Hero Banner on Beranda */
+.hero-banner {
+    background: linear-gradient(120deg, #FFFFFF 0%, #EFF6FF 65%, #ECFDF5 100%);
+    border: 1px solid #DBEAFE;
+    border-radius: 16px;
+    padding: 1.5rem 1.75rem;
+    margin-bottom: 1.25rem;
+    box-shadow: 0 2px 10px rgba(37, 99, 235, 0.05);
+}
+.hero-title {
+    font-size: 1.95rem;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.025em;
+    margin: 0.25rem 0 0.45rem 0;
+}
+.hero-sub {
+    font-size: 0.96rem;
+    color: #475569;
+    max-width: 780px;
+    margin: 0 0 0.9rem 0;
+    line-height: 1.5;
+}
+.pill-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+.pill-tag {
+    font-size: 0.76rem;
+    font-weight: 600;
+    color: #1E40AF;
+    background-color: #DBEAFE;
+    padding: 0.25rem 0.65rem;
+    border-radius: 999px;
+}
+.pill-tag.green {
+    color: #065F46;
+    background-color: #D1FAE5;
+}
+.step-card {
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.9rem 1rem;
+    height: 100%;
+}
+.step-num {
+    font-size: 0.7rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: #2563EB;
+    margin-bottom: 0.25rem;
+}
+.step-title {
+    font-size: 0.92rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin-bottom: 0.25rem;
+}
+.step-desc {
+    font-size: 0.8rem;
+    color: #64748B;
+    line-height: 1.4;
 }
 .metric-label {
     font-size: 0.76rem;
@@ -319,19 +393,34 @@ def render_metric_card(label: str, value: str, sub: str = "", tone: str = "") ->
 
 
 def page_beranda() -> None:
-    """Beranda: ringkasan proyek, KPI utama, dan alur aplikasi."""
+    """Beranda: ringkasan proyek, KPI utama, snapshot visual, dan alur kerja."""
     raw_df, quality, bundle = get_context()
-    render_page_header(
-        "Pengantar",
-        "Adult Census Income Prediction",
-        "Aplikasi web Machine Learning untuk memprediksi pendapatan tahunan individu (>50K atau <=50K USD) dari data sensus penduduk AS.",
-    )
 
     pos_count = int((raw_df["income"] == ">50K").sum())
     pos_pct = pos_count / len(raw_df) * 100
     best_name = bundle["best_model_name"]
-    best_auc = bundle["evaluations"][best_name]["roc_auc"]
+    best_ev = bundle["evaluations"][best_name]
     km = bundle["kmeans"]
+
+    st.markdown(
+        f"""
+        <div class="hero-banner">
+            <span class="page-eyebrow">Machine Learning Analytics</span>
+            <h1 class="hero-title">Adult Census Income Prediction</h1>
+            <p class="hero-sub">
+                Platform analitik dan prediksi pendapatan tahunan individu (<b>&gt;50K</b> vs <b>&le;50K USD</b>)
+                menggunakan dataset sensus penduduk AS dengan pipeline EDA, K-Means Clustering, dan lima algoritma klasifikasi.
+            </p>
+            <div class="pill-row">
+                <span class="pill-tag">{quality['rows']:,} Data Sensus</span>
+                <span class="pill-tag">5 Model Klasifikasi</span>
+                <span class="pill-tag green">K-Means Optimal K={km['best_k']}</span>
+                <span class="pill-tag green">Best ROC-AUC {best_ev['roc_auc']:.4f}</span>
+            </div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     c1, c2, c3, c4 = st.columns(4)
     with c1:
@@ -339,39 +428,40 @@ def page_beranda() -> None:
     with c2:
         render_metric_card("Proporsi >50K", f"{pos_pct:.1f}%", f"{pos_count:,} individu", tone="emerald")
     with c3:
-        render_metric_card("Model Terbaik", best_name, f"ROC-AUC {best_auc:.4f}")
+        render_metric_card("Model Terbaik", best_name, f"Akurasi {best_ev['accuracy']*100:.2f}%")
     with c4:
         render_metric_card("Segmen K-Means", f"{km['best_k']} Klaster", f"Silhouette {km['best_silhouette']:.4f}", tone="slate")
 
     st.write("")
-    left, right = st.columns([1.3, 1])
-    with left:
+    ch_left, ch_right = st.columns(2)
+    with ch_left:
         with st.container(border=True):
-            st.subheader("Latar Belakang & Tujuan")
-            st.markdown(
-                """
-                Ketimpangan tingkat pendapatan dipengaruhi oleh kombinasi faktor demografi, pendidikan, jabatan, jam kerja, serta kepemilikan modal investasi.
-                Aplikasi ini membangun alur analisis lengkap mulai dari **eksplorasi data**, **pembersihan & rekayasa fitur**, **segmentasi populasi (K-Means)**, **komparasi model klasifikasi**, hingga **simulasi prediksi langsung**.
+            st.altair_chart(plot_home_model_ranking(bundle["leaderboard"]), width="stretch")
+    with ch_right:
+        with st.container(border=True):
+            st.altair_chart(plot_home_education_rate(raw_df), width="stretch")
 
-                **Algoritma yang Diimplementasikan (Referensi Bab 3–7):**
-                - **Support Vector Machine (SVM Linear)** untuk pemisahan hyperplane optimal.
-                - **Decision Tree (C4.5 / Entropy)** berbasis Information Gain.
-                - **Random Forest** untuk stabilitas prediksi berbasis ensemble pohon.
-                - **K-Means Clustering** untuk segmentasi populasi tanpa label.
-                - **Gaussian Naïve Bayes** & **HistGradientBoosting** sebagai pembanding performa.
-                """
-            )
-    with right:
-        with st.container(border=True):
-            st.subheader("Ringkasan Alur Kerja")
+    st.write("")
+    st.subheader("Alur Metodologi (Bab 3–7)")
+    steps = [
+        ("Tahap 01", "Eksplorasi Data", "Audit missing values ('?'), distribusi fitur demografi, serta korelasi terhadap pendapatan."),
+        ("Tahap 02", "Preprocessing", "Pembersihan 24 duplikat, imputasi nilai kosong, scaling numerik, dan One-Hot Encoding."),
+        ("Tahap 03", "Segmentasi K-Means", "Normalisasi L2 dan evaluasi Silhouette (K=2..7) untuk memetakan klaster populasi."),
+        ("Tahap 04", "Klasifikasi & Evaluasi", "Komparasi SVM, Decision Tree C4.5, Random Forest, Naive Bayes, dan HistGradientBoosting."),
+        ("Tahap 05", "Prediksi & Deploy", "Simulasi prediksi individu real-time, batch CSV, dan ekspor model format pickle (.pkl)."),
+    ]
+    step_cols = st.columns(5)
+    for col, (num, title, desc) in zip(step_cols, steps):
+        with col:
             st.markdown(
-                """
-                1. **Pengantar & EDA:** Memahami struktur 32.561 data sensus, nilai hilang (`?`), distribusi fitur, dan korelasi.
-                2. **Preprocessing:** Imputasi missing values, penghapusan duplikat, normalisasi skala, dan One-Hot Encoding.
-                3. **Segmentasi K-Means:** Evaluasi jumlah klaster optimal `K = 2..7` menggunakan Silhouette Score.
-                4. **Modelling & Evaluasi:** Pengujian akurasi, Precision, Recall, F1-Score, ROC-AUC, dan ekspor model `.pkl`.
-                5. **Penerapan:** Prediksi satu individu secara real-time dan prediksi massal menggunakan file CSV.
-                """
+                f"""
+                <div class="step-card">
+                    <div class="step-num">{num}</div>
+                    <div class="step-title">{title}</div>
+                    <div class="step-desc">{desc}</div>
+                </div>
+                """,
+                unsafe_allow_html=True,
             )
 
 
@@ -411,7 +501,17 @@ def page_tentang_dataset() -> None:
             filtered = filtered[filtered["education"] == edu_filter]
 
         st.caption(f"Menampilkan {min(max_rows, len(filtered)):,} dari {len(filtered):,} baris.")
-        st.dataframe(filtered.head(max_rows), width="stretch", hide_index=True)
+        st.dataframe(
+            filtered.head(max_rows),
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "education_num": st.column_config.ProgressColumn("Edu Num", min_value=1, max_value=16, format="%d"),
+                "hours_per_week": st.column_config.ProgressColumn("Jam/Minggu", min_value=1, max_value=99, format="%d jam"),
+                "capital_gain": st.column_config.NumberColumn("Capital Gain", format="$%d"),
+                "capital_loss": st.column_config.NumberColumn("Capital Loss", format="$%d"),
+            },
+        )
 
         col_dl, _ = st.columns([1, 3])
         with col_dl:
@@ -637,10 +737,20 @@ def page_clustering() -> None:
                     "Proporsi_Over_50K": "Rasio >50K (%)",
                 }
             )
-            for col in ["Usia", "Edu Num", "Jam/Minggu", "Cap. Gain", "Cap. Loss", "Rasio >50K (%)"]:
-                disp[col] = disp[col].map(lambda v: f"{v:,.1f}")
-            disp["Populasi"] = disp["Populasi"].map(lambda v: f"{int(v):,}")
-            st.dataframe(disp.drop(columns=["cluster"]), width="stretch", hide_index=True)
+            st.dataframe(
+                disp.drop(columns=["cluster"]),
+                width="stretch",
+                hide_index=True,
+                column_config={
+                    "Populasi": st.column_config.NumberColumn("Populasi", format="%d"),
+                    "Usia": st.column_config.NumberColumn("Usia", format="%.1f th"),
+                    "Edu Num": st.column_config.NumberColumn("Edu Num", format="%.1f"),
+                    "Jam/Minggu": st.column_config.NumberColumn("Jam/Minggu", format="%.1f"),
+                    "Cap. Gain": st.column_config.NumberColumn("Cap. Gain", format="$%.0f"),
+                    "Cap. Loss": st.column_config.NumberColumn("Cap. Loss", format="$%.0f"),
+                    "Rasio >50K (%)": st.column_config.ProgressColumn("Rasio >50K", min_value=0, max_value=100, format="%.1f%%"),
+                },
+            )
 
     st.write("")
     with st.container(border=True):
@@ -723,14 +833,22 @@ def page_modeling() -> None:
         unsafe_allow_html=True,
     )
 
-    fmt_lb = leaderboard_df.copy()
-    for col in ["Accuracy", "Precision", "Recall", "F1-Score", "ROC-AUC", "PR-AUC"]:
-        fmt_lb[col] = fmt_lb[col].map(lambda v: f"{v:.4f}")
-    fmt_lb["Train Time (s)"] = fmt_lb["Train Time (s)"].map(lambda v: f"{v:.2f}s")
-
     with st.container(border=True):
         st.subheader("Leaderboard Model")
-        st.dataframe(fmt_lb, width="stretch", hide_index=True)
+        st.dataframe(
+            leaderboard_df,
+            width="stretch",
+            hide_index=True,
+            column_config={
+                "Accuracy": st.column_config.ProgressColumn("Accuracy", min_value=0, max_value=1, format="%.4f"),
+                "Precision": st.column_config.NumberColumn("Precision", format="%.4f"),
+                "Recall": st.column_config.NumberColumn("Recall", format="%.4f"),
+                "F1-Score": st.column_config.NumberColumn("F1-Score", format="%.4f"),
+                "ROC-AUC": st.column_config.ProgressColumn("ROC-AUC", min_value=0, max_value=1, format="%.4f"),
+                "PR-AUC": st.column_config.NumberColumn("PR-AUC", format="%.4f"),
+                "Train Time (s)": st.column_config.NumberColumn("Waktu Latih", format="%.2f s"),
+            },
+        )
 
     with st.container(border=True):
         st.altair_chart(plot_model_comparison(leaderboard_df), width="stretch")
