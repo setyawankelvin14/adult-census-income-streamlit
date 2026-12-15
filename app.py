@@ -175,8 +175,50 @@ html, body, [class*="css"] {
     background-color: #FFFFFF;
     border: 1px solid #E2E8F0;
     border-radius: 12px;
-    padding: 0.9rem 1rem;
-    height: 100%;
+    padding: 0.95rem 1rem;
+    min-height: 138px;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.team-card {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
+}
+.team-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, #2563EB 0%, #1D4ED8 100%);
+    color: #FFFFFF;
+    font-weight: 700;
+    font-size: 0.88rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+.team-name {
+    font-size: 0.93rem;
+    font-weight: 700;
+    color: #0F172A;
+    line-height: 1.25;
+}
+.team-nim {
+    font-size: 0.8rem;
+    color: #64748B;
+    font-variant-numeric: tabular-nums;
+    margin-top: 0.15rem;
+}
+.section-heading {
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #0F172A;
+    margin: 0.35rem 0 0.65rem 0;
 }
 .step-num {
     font-size: 0.7rem;
@@ -393,7 +435,7 @@ def render_metric_card(label: str, value: str, sub: str = "", tone: str = "") ->
 
 
 def page_beranda() -> None:
-    """Beranda: ringkasan proyek, KPI utama, snapshot visual, dan alur kerja."""
+    """Beranda: ringkasan proyek, tim penyusun, KPI utama, snapshot visual, dan alur kerja."""
     raw_df, quality, bundle = get_context()
 
     pos_count = int((raw_df["income"] == ">50K").sum())
@@ -405,11 +447,12 @@ def page_beranda() -> None:
     st.markdown(
         f"""
         <div class="hero-banner">
-            <span class="page-eyebrow">Machine Learning Analytics</span>
+            <span class="page-eyebrow">UAS Machine Learning • Streamlit Web App</span>
             <h1 class="hero-title">Adult Census Income Prediction</h1>
             <p class="hero-sub">
-                Platform analitik dan prediksi pendapatan tahunan individu (<b>&gt;50K</b> vs <b>&le;50K USD</b>)
-                menggunakan dataset sensus penduduk AS dengan pipeline EDA, K-Means Clustering, dan lima algoritma klasifikasi.
+                Aplikasi analitik dan klasifikasi pendapatan tahunan individu (<b>&gt;50K</b> vs <b>&le;50K USD</b>)
+                berdasarkan data sensus penduduk AS, mencakup tahapan EDA, Preprocessing, K-Means Clustering,
+                komparasi model (Bab 3–7), hingga prediksi real-time.
             </p>
             <div class="pill-row">
                 <span class="pill-tag">{quality['rows']:,} Data Sensus</span>
@@ -422,6 +465,30 @@ def page_beranda() -> None:
         unsafe_allow_html=True,
     )
 
+    st.markdown('<div class="section-heading">Tim Penyusun</div>', unsafe_allow_html=True)
+    team_members = [
+        ("KS", "Kelvin Setyawan", "241011401615"),
+        ("PS", "Pikiran Sarumaha", "241011401739"),
+        ("WD", "Wardino", "241011401722"),
+    ]
+    t_cols = st.columns(3)
+    for col, (initials, name, nim) in zip(t_cols, team_members):
+        with col:
+            st.markdown(
+                f"""
+                <div class="team-card">
+                    <div class="team-avatar">{initials}</div>
+                    <div>
+                        <div class="team-name">{name}</div>
+                        <div class="team-nim">NIM: {nim}</div>
+                    </div>
+                </div>
+                """,
+                unsafe_allow_html=True,
+            )
+
+    st.write("")
+    st.markdown('<div class="section-heading">Ringkasan Performa & Dataset</div>', unsafe_allow_html=True)
     c1, c2, c3, c4 = st.columns(4)
     with c1:
         render_metric_card("Total Data Sensus", f"{quality['rows']:,}", f"{quality['cols']} kolom fitur & target")
@@ -442,7 +509,7 @@ def page_beranda() -> None:
             st.altair_chart(plot_home_education_rate(raw_df), width="stretch")
 
     st.write("")
-    st.subheader("Alur Metodologi (Bab 3–7)")
+    st.markdown('<div class="section-heading">Alur Metodologi (Bab 3–7)</div>', unsafe_allow_html=True)
     steps = [
         ("Tahap 01", "Eksplorasi Data", "Audit missing values ('?'), distribusi fitur demografi, serta korelasi terhadap pendapatan."),
         ("Tahap 02", "Preprocessing", "Pembersihan 24 duplikat, imputasi nilai kosong, scaling numerik, dan One-Hot Encoding."),
