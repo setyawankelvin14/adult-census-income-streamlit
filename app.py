@@ -59,9 +59,23 @@ html, body, [class*="css"] {
 }
 
 .block-container {
-    padding-top: 3.25rem;
+    padding-top: 2.25rem;
     padding-bottom: 3rem;
     max-width: 1200px;
+}
+
+/* Hide top-right Streamlit toolbar (Share, Star, GitHub, Menu) while keeping sidebar toggle */
+[data-testid="stToolbar"],
+[data-testid="stToolbarActions"],
+[data-testid="stHeaderActionElements"],
+[data-testid="stAppDeployButton"],
+[data-testid="stMainMenu"],
+#MainMenu {
+    display: none !important;
+}
+
+[data-testid="stHeader"] {
+    background: transparent !important;
 }
 
 /* Native sidebar polish */
@@ -171,14 +185,6 @@ html, body, [class*="css"] {
     color: #065F46;
     background-color: #D1FAE5;
 }
-.step-card {
-    background-color: #FFFFFF;
-    border: 1px solid #E2E8F0;
-    border-radius: 12px;
-    padding: 0.95rem 1rem;
-    min-height: 138px;
-    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.03);
-}
 .team-card {
     display: flex;
     align-items: center;
@@ -219,25 +225,6 @@ html, body, [class*="css"] {
     font-weight: 700;
     color: #0F172A;
     margin: 0.35rem 0 0.65rem 0;
-}
-.step-num {
-    font-size: 0.7rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    color: #2563EB;
-    margin-bottom: 0.25rem;
-}
-.step-title {
-    font-size: 0.92rem;
-    font-weight: 700;
-    color: #0F172A;
-    margin-bottom: 0.25rem;
-}
-.step-desc {
-    font-size: 0.8rem;
-    color: #64748B;
-    line-height: 1.4;
 }
 .metric-label {
     font-size: 0.76rem;
@@ -507,29 +494,6 @@ def page_beranda() -> None:
     with ch_right:
         with st.container(border=True):
             st.altair_chart(plot_home_education_rate(raw_df), width="stretch")
-
-    st.write("")
-    st.markdown('<div class="section-heading">Alur Metodologi (Bab 3–7)</div>', unsafe_allow_html=True)
-    steps = [
-        ("Tahap 01", "Eksplorasi Data", "Audit missing values ('?'), distribusi fitur demografi, serta korelasi terhadap pendapatan."),
-        ("Tahap 02", "Preprocessing", "Pembersihan 24 duplikat, imputasi nilai kosong, scaling numerik, dan One-Hot Encoding."),
-        ("Tahap 03", "Segmentasi K-Means", "Normalisasi L2 dan evaluasi Silhouette (K=2..7) untuk memetakan klaster populasi."),
-        ("Tahap 04", "Klasifikasi & Evaluasi", "Komparasi SVM, Decision Tree C4.5, Random Forest, Naive Bayes, dan HistGradientBoosting."),
-        ("Tahap 05", "Prediksi & Deploy", "Simulasi prediksi individu real-time, batch CSV, dan ekspor model format pickle (.pkl)."),
-    ]
-    step_cols = st.columns(5)
-    for col, (num, title, desc) in zip(step_cols, steps):
-        with col:
-            st.markdown(
-                f"""
-                <div class="step-card">
-                    <div class="step-num">{num}</div>
-                    <div class="step-title">{title}</div>
-                    <div class="step-desc">{desc}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
 
 
 def page_tentang_dataset() -> None:
